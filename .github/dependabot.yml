@@ -5,8 +5,8 @@ updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+      day: "1"
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "*"
@@ -22,8 +22,8 @@ updates:
   - package-ecosystem: npm
     directory: "/server"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+      day: "1"
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "*"
@@ -39,8 +39,8 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+      day: "1"
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
@@ -51,8 +51,8 @@ updates:
   - package-ecosystem: docker
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+      day: "1"
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
@@ -62,8 +62,8 @@ updates:
   - package-ecosystem: docker
     directory: "/deploy"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+      day: "1"
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
