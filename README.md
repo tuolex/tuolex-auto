@@ -9,7 +9,7 @@
 
 > 汽车软件过程与证据管理工具，自托管、可审计、无遥测。
 
-> 🇨🇳 国内访问 GitHub 慢？用 Gitee 只读镜像：<https://gitee.com/jinxxin/tuolex-auto>（自动同步 `main` 与 tag）
+> 🇨🇳 国内访问 GitHub 慢？用 Gitee 只读镜像：<https://gitee.com/tuolex/tuolex-auto>（自动同步 `main` 与 tag）
 
 ## 这是什么
 
