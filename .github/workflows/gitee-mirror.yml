@@ -1,0 +1,41 @@
+name: gitee-mirror
+
+# Read-only mirror to Gitee (国内访问通道): GitHub 是唯一开发入口，Gitee 只接收镜像。
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  schedule:
+    # 兜底：即使 action 因 fork/网络等原因没跑，也每 6 小时对齐一次
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitee-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository == 'tuolex/tuolex-auto'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Push main and tags to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if [ -z "$GITEE_TOKEN" ]; then
+            echo "GITEE_TOKEN secret is not set; nothing to mirror."
+            exit 0
+          fi
+          git fetch -q --force origin '+refs/heads/main:refs/remotes/origin/main' '+refs/tags/*:refs/tags/*'
+          git push --force "https://tuolex:$GITEE_TOKEN@gitee.com/tuolex/tuolex-auto.git" \
+            refs/remotes/origin/main:refs/heads/main
+          git push --force "https://tuolex:$GITEE_TOKEN@gitee.com/tuolex/tuolex-auto.git" --tags
