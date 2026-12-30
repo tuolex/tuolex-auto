@@ -1,15 +1,32 @@
 <a name="zh"></a>
 # tuoleX auto · 社区版
 
-**简体中文** ｜ [English](#english)
+**开源自托管的 A-SPICE + ISO 26262 过程与证据管理工具** —— 需求、追溯、评审、电子签名与安全分析，装进一套自己部署、数据不出内网的系统。
 
 [![ci](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml/badge.svg)](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/tuolex/tuolex-auto?display_name=tag)](https://github.com/tuolex/tuolex-auto/releases)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-> 汽车软件过程与证据管理工具，自托管、可审计、无遥测。
+**简体中文** ｜ [English](#english)
 
-> 🇨🇳 国内访问 GitHub 慢？用 Gitee 只读镜像：<https://gitee.com/tuolex/tuolex-auto>（自动同步 `main` 与 tag）
+**两个入口（同一份代码，自动同步）**
+
+| GitHub（主仓：开发 / 发版 / Issue / PR） | Gitee（国内只读镜像） |
+|---|---|
+| <https://github.com/tuolex/tuolex-auto> | <https://gitee.com/tuolex/tuolex-auto> |
+
+> Gitee 侧由 GitHub Actions 自动同步 `main` 与 tag，**只读**；**Issue / PR 请去 GitHub 提交**。
+
+### 快速开始（一条命令）
+
+```bash
+JWT_SECRET=$(openssl rand -hex 32) docker compose up -d
+# 打开 http://localhost:8087 → 首次启动创建本机管理员
+```
+
+需要 Docker Engine 24+ 与 Compose v2；首次本地构建约需数分钟。更多方式（预构建镜像、国内网络、生产部署）见[快速开始](#快速开始)。
+
+![工作台](docs/screenshots/dashboard.png)
 
 ## 这是什么
 
@@ -23,15 +40,15 @@ FMEDA 硬件度量、FTA、DFA、Safety Case、确认措施、安全计划）。
 **社区版不含**：标准与法规内容库（不含任何标准正文）、AI 智能搭建、跨产品协同（BOM/3D）、
 多租户与试用编排。这些属于商业版，如需了解请联系作者。
 
-## 界面
+## 更多界面
 
-| 工作台 | 追溯矩阵 |
+| 追溯矩阵 | 功能安全 · HARA |
 |---|---|
-| ![工作台](docs/screenshots/dashboard.png) | ![追溯矩阵](docs/screenshots/trace-matrix.png) |
+| ![追溯矩阵](docs/screenshots/trace-matrix.png) | ![HARA](docs/screenshots/fs-hara.png) |
 
-| 功能安全 · HARA | 安全需求链 |
-|---|---|
-| ![HARA](docs/screenshots/fs-hara.png) | ![安全需求链](docs/screenshots/fs-chain.png) |
+| 安全需求链 |
+|---|
+| ![安全需求链](docs/screenshots/fs-chain.png) |
 
 ## 快速开始
 
@@ -179,9 +196,32 @@ Apache-2.0（见 `LICENSE`）。标准文本不随本仓库分发；文中出现
 <a name="english"></a>
 ## English
 
+**Self-hosted, open-source A-SPICE + ISO 26262 process and evidence management** — requirements, traceability, reviews, e-signatures and safety analysis in a system you deploy yourself, with data staying inside your network.
+
+[![ci](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml/badge.svg)](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/tuolex/tuolex-auto?display_name=tag)](https://github.com/tuolex/tuolex-auto/releases)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 [简体中文](#zh) ｜ **English**
 
-> Automotive software process and evidence management — self-hosted, auditable, no telemetry.
+**Two entrances (same code, synced automatically)**
+
+| GitHub (canonical: development / releases / issues / PRs) | Gitee (read-only mirror, faster in mainland China) |
+|---|---|
+| <https://github.com/tuolex/tuolex-auto> | <https://gitee.com/tuolex/tuolex-auto> |
+
+> The Gitee repository is a read-only mirror synced automatically from GitHub (`main` and tags). **Please open issues and pull requests on GitHub.**
+
+### Quick start (one command)
+
+```bash
+JWT_SECRET=$(openssl rand -hex 32) docker compose up -d
+# open http://localhost:8087 → create the local administrator on first launch
+```
+
+Requires Docker Engine 24+ and Compose v2; the first local build takes a few minutes. See [Quick start](#quick-start) for prebuilt images, mainland-China networking and production notes.
+
+![Workspace](docs/screenshots/dashboard.png)
 
 ### What this is
 
@@ -199,15 +239,15 @@ measures, safety plan). CSV/JSON export.
 scaffolding, cross-product collaboration (BOM/3D), multi-tenancy and trial provisioning. These belong to the
 commercial edition; please contact the author for details.
 
-### Screenshots
+### More screenshots
 
-| Workspace | Traceability matrix |
+| Traceability matrix | Functional safety · HARA |
 |---|---|
-| ![Workspace](docs/screenshots/dashboard.png) | ![Traceability matrix](docs/screenshots/trace-matrix.png) |
+| ![Traceability matrix](docs/screenshots/trace-matrix.png) | ![HARA](docs/screenshots/fs-hara.png) |
 
-| Functional safety · HARA | Safety requirement chain |
-|---|---|
-| ![HARA](docs/screenshots/fs-hara.png) | ![Safety requirement chain](docs/screenshots/fs-chain.png) |
+| Safety requirement chain |
+|---|
+| ![Safety requirement chain](docs/screenshots/fs-chain.png) |
 
 ### Quick start
 
