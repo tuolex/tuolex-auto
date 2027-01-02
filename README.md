@@ -1,207 +1,5 @@
-<a name="zh"></a>
-# tuoleX auto · 社区版
-
-**开源自托管的 A-SPICE + ISO 26262 过程与证据管理工具** —— 需求、追溯、评审、电子签名与安全分析，装进一套自己部署、数据不出内网的系统。
-
-[![ci](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml/badge.svg)](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/tuolex/tuolex-auto?display_name=tag)](https://github.com/tuolex/tuolex-auto/releases)
-[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-
-**简体中文** ｜ [English](#english)
-
-**两个入口（同一份代码，自动同步）**
-
-| GitHub（主仓：开发 / 发版 / Issue / PR） | Gitee（国内只读镜像） |
-|---|---|
-| <https://github.com/tuolex/tuolex-auto> | <https://gitee.com/tuolex/tuolex-auto> |
-
-> Gitee 侧由 GitHub Actions 自动同步 `main` 与 tag，**只读**；**Issue / PR 请去 GitHub 提交**。
-
-### 3 分钟起 · Up in 3 minutes
-
-```bash
-git clone --depth 1 https://github.com/tuolex/tuolex-auto.git && cd tuolex-auto
-JWT_SECRET=$(openssl rand -hex 32) docker compose -f docker-compose.ghcr.yml up -d
-# 打开 http://localhost:8087 → 首启创建本机管理员   (open it → create the local administrator)
-```
-
-公开预构建镜像（`ghcr.io/tuolex/tuolex-auto-{api,web}`，**无需登录、不用编译、不需要 Node 工具链**）；
-只要 Docker Engine 24+ 与 Compose v2，首次拉取约 400MB。
-需要完全本地构建 / 国内网络 / 生产部署：见[快速开始](#快速开始)。
-
-**English in one line**: clone, `docker compose -f docker-compose.ghcr.yml up -d`, open `http://localhost:8087` — public prebuilt images, no build, ~3 minutes. Full English instructions → [English](#english).
-
-| 工作台 Workspace | 安全需求链 Safety requirement chain |
-|---|---|
-| ![工作台](docs/screenshots/dashboard.png) | ![安全需求链](docs/screenshots/fs-chain.png) |
-
-## 这是什么
-
-把 A-SPICE 的过程、工作产品、追溯、评审与电子签名、变更记录，放进一个能自己部署的系统里。
-适合想先在团队内部跑通「过程 + 证据」、又不想把数据交给第三方的团队。
-
-**社区版包含**：本地账号、项目与成员、A-SPICE 过程树与工作产品、需求/追溯矩阵、评审与电子签名、
-哈希链审计追踪、变更/问题（质量体系）、FMEA，以及**功能安全域**（HARA、安全需求链 SG/FSC/TSC、
-FMEDA 硬件度量、FTA、DFA、Safety Case、确认措施、安全计划）。导出 CSV/JSON。
-
-**社区版不含**：标准与法规内容库（不含任何标准正文）、AI 智能搭建、跨产品协同（BOM/3D）、
-多租户与试用编排。这些属于商业版，如需了解请联系作者。
-
-## 更多界面
-
-| 追溯矩阵 | 功能安全 · HARA |
-|---|---|
-| ![追溯矩阵](docs/screenshots/trace-matrix.png) | ![HARA](docs/screenshots/fs-hara.png) |
-
-| 安全需求链 |
-|---|
-| ![安全需求链](docs/screenshots/fs-chain.png) |
-
-## 快速开始
-
-### 1. 前置条件
-
-- Docker Engine 24+（或 Docker Desktop / OrbStack），带 Compose v2
-- 2 核 / 4GB 内存起步，`8087` 端口空闲
-- 国内网络：Docker Hub 拉不动时先配 registry mirror，或直接用[预构建镜像](#用预构建镜像不本地构建)
-
-### 2. 拿到代码
-
-```bash
-git clone https://github.com/tuolex/tuolex-auto.git
-cd tuolex-auto
-```
-
-GitHub 访问不稳定时，用 tarball 兜底：
-
-```bash
-curl -L https://api.github.com/repos/tuolex/tuolex-auto/tarball/main | tar xz --strip-components=1
-cd tuolex-auto
-```
-
-后续命令都在仓库根目录执行。
-
-### 3. 起服务
-
-```bash
-JWT_SECRET=$(openssl rand -hex 32) docker compose up -d
-# 打开 http://localhost:8087 → 自动进入「初始化管理员账号」
-```
-
-`JWT_SECRET` 不固定会每次重启随机生成，所有人被踢下线，生产务必固定。
-
-端口被占用时：`WEB_PORT=9000 JWT_SECRET=... docker compose up -d`；看日志：`docker compose logs -f api`。
-
-### 用预构建镜像（不本地构建）
-
-```bash
-docker compose -f docker-compose.ghcr.yml up -d
-# 固定版本：TOULEX_VERSION=0.1.3 docker compose -f docker-compose.ghcr.yml up -d
-```
-
-镜像在 GHCR 公开，无需登录；但 `db` 仍使用 Docker Hub 的 `postgres:16-alpine`。
-
-### 生产 / 团队使用
-
-- 不要直接把 8087 暴露到公网：放在 nginx / Caddy 反代后，配 HTTPS 与访问控制
-- 备份与恢复：
-
-  ```bash
-  docker compose exec -T db pg_dump -U tuolex tuolex_auto > backup.sql
-  cat backup.sql | docker compose exec -T db psql -U tuolex -d tuolex_auto
-  ```
-
-- 升级：先备份 → `git pull` → `docker compose up -d --build`
-- 卸载（含数据）：`docker compose down -v`
-- 演示数据：**默认不灌入**；需要时 `SEED_DEMO=true docker compose up -d`（`0/off/no` 均视为关闭）
-- 国内 npm 慢：`NPM_REGISTRY=https://registry.npmmirror.com docker compose build web`
-
-首次启动后系统会让你创建**本机管理员**（没有出厂默认密码）。账号只存在于你自己的数据库里。
-
-### 数据
-
-PostgreSQL 16，数据卷 `pgdata`。备份：
-
-```bash
-docker compose exec db pg_dump -U tuolex tuolex_auto > backup.sql
-```
-
-## 配置
-
-| 变量 | 默认 | 说明 |
-|---|---|---|
-| `WEB_PORT` | 8087 | 对外端口 |
-| `POSTGRES_PASSWORD` | tuolex | 数据库密码（生产请改） |
-| `JWT_SECRET` | 随机（每次启动变化） | 会话签名密钥（生产必须固定，否则重启后登录态失效） |
-| `SEED_DEMO` | false | 是否灌入一个演示项目（`true` 开启；`0`/`off`/`no` 均关闭） |
-
-完整清单见 [`.env.example`](.env.example)。
-
-## 目录结构
-
-```
-src/            前端（React + Vite + Dexie 本地缓存）
-src/core/       领域逻辑：过程树、追溯、审计、签名、功能安全（fs/）
-src/modules/    页面模块
-server/src/     后端（Express + PostgreSQL）：认证、通用数据 API、审计链
-server/src/data 过程库与 WP 模板（自写描述，不含标准原文）
-deploy/         Dockerfile.api / Dockerfile.web.community / nginx.community.conf
-docs/           建模说明与功能安全使用指南
-```
-
-## 文档
-
-- [A-SPICE 过程模型（本项目如何建模）](docs/aspice-model.md) ｜ [English](docs/aspice-model.en.md)
-- [功能安全模块使用指南](docs/fs-guide.md) ｜ [English](docs/fs-guide.en.md)
-- [变更记录](CHANGELOG.md) ｜ [English](CHANGELOG.en.md)
-- [路线图](docs/ROADMAP.md) ｜ [English](docs/ROADMAP.en.md)
-
-## 设计取舍
-
-- **本地优先**：不依赖任何外部认证服务，断网可用。
-- **无遥测**：不回传任何使用数据。
-- **审计可验证**：审计日志为哈希链，篡改会在校验时暴露。
-- **只读演示**：欢迎用演示数据试；生产请用自己的项目。
-
-## 维护承诺
-
-- **best-effort**：个人维护，不承诺响应时限与排期。
-- **季度同步**：社区版按季度吸收一次上游改动，不跟随每个内部 release。
-- **不接受定制**：可以提 issue，但不接定制开发；企业需求请邮件联系。
-- **范围边界**：不引入标准正文、不做 SaaS、不加遥测。
-
-## 许可
-
-Apache-2.0（见 `LICENSE`）。标准文本不随本仓库分发；文中出现的标准名称归各自发布机构所有。
-名称与标识的使用见 [TRADEMARKS.md](TRADEMARKS.md) ｜ [English](TRADEMARKS.en.md)。
-
-## 法律声明 · 标准与商标
-
-- **Automotive SPICE®** 是德国汽车工业协会质量管理中心（VDA QMC）的注册商标；ISO 26262、ISO 21448（SOTIF）、
-  ISO/SAE 21434、ISO/IEC 33020 由 ISO 及/或 SAE International 发布。
-- 本项目为**独立作品**，与 VDA QMC、VDA、ISO、SAE 及任何评估/认证机构**无隶属、授权、赞助或背书关系**。
-- 本仓库**不包含、不转录**《Automotive SPICE 过程评估模型（PAM）》的 BP/WP 目录，也不包含 ISO 26262 的
-  任何原文、表格或图形。内置过程树仅含编号、名称与目的摘要（行业通用术语，指示性使用）。
-- **BP/WP 目录需自备（仅服务端导入）**：持有 VDA PAM 授权副本的用户可将其整理为 JSON，放到
-  `server/data/pam-catalog.json` 或通过环境变量 `PAM_CATALOG_PATH` 指定，首次建库时载入；文件已在 `.gitignore`，
-  不会进入仓库。过程页展示的 BP/WP 一律来自服务端下发的目录。
-- 平台输出（ASIL 定级、安全目标分配、硬件度量结果、能力评估评分）是**工程判断与证据管理记录**，
-  不构成认证、符合性评定或法律意见，也不能替代具备资质的评估机构判定。
-
-## 贡献与安全
-
-- 贡献流程与代码约定：[CONTRIBUTING.md](CONTRIBUTING.md) ｜ [English](CONTRIBUTING.en.md)
-- 漏洞报告（请勿公开提 issue）：[SECURITY.md](SECURITY.md) ｜ [English](SECURITY.en.md)
-- 社区行为准则：[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ｜ [English](CODE_OF_CONDUCT.en.md)
-
-## 联系
-
-问题、部署求助、商业版咨询：`jinxxin@live.com`
-
----
-
 <a name="english"></a>
-## English
+# tuoleX auto · Community Edition
 
 **Self-hosted, open-source A-SPICE + ISO 26262 process and evidence management** — requirements, traceability, reviews, e-signatures and safety analysis in a system you deploy yourself, with data staying inside your network.
 
@@ -209,7 +7,7 @@ Apache-2.0（见 `LICENSE`）。标准文本不随本仓库分发；文中出现
 [![release](https://img.shields.io/github/v/release/tuolex/tuolex-auto?display_name=tag)](https://github.com/tuolex/tuolex-auto/releases)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-[简体中文](#zh) ｜ **English**
+**English** ｜ [简体中文](#中文)
 
 **Two entrances (same code, synced automatically)**
 
@@ -408,3 +206,205 @@ mark usage ｜ [简体中文](TRADEMARKS.md).
 ### Contact
 
 Questions, deployment help, commercial edition: `jinxxin@live.com`
+
+---
+
+<a name="中文"></a>
+<a name="zh"></a>
+
+# tuoleX auto · 社区版（简体中文）
+
+**开源自托管的 A-SPICE + ISO 26262 过程与证据管理工具** —— 需求、追溯、评审、电子签名与安全分析，装进一套自己部署、数据不出内网的系统。
+
+[![ci](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml/badge.svg)](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/tuolex/tuolex-auto?display_name=tag)](https://github.com/tuolex/tuolex-auto/releases)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+**简体中文** ｜ [English](#english)
+
+**两个入口（同一份代码，自动同步）**
+
+| GitHub（主仓：开发 / 发版 / Issue / PR） | Gitee（国内只读镜像） |
+|---|---|
+| <https://github.com/tuolex/tuolex-auto> | <https://gitee.com/tuolex/tuolex-auto> |
+
+> Gitee 侧由 GitHub Actions 自动同步 `main` 与 tag，**只读**；**Issue / PR 请去 GitHub 提交**。
+
+### 3 分钟起
+
+```bash
+git clone --depth 1 https://github.com/tuolex/tuolex-auto.git && cd tuolex-auto
+JWT_SECRET=$(openssl rand -hex 32) docker compose -f docker-compose.ghcr.yml up -d
+# 打开 http://localhost:8087 → 首启创建本机管理员   (open it → create the local administrator)
+```
+
+公开预构建镜像（`ghcr.io/tuolex/tuolex-auto-{api,web}`，**无需登录、不用编译、不需要 Node 工具链**）；
+只要 Docker Engine 24+ 与 Compose v2，首次拉取约 400MB。
+需要完全本地构建 / 国内网络 / 生产部署：见[快速开始](#快速开始)。
+
+| 工作台 Workspace | 安全需求链 Safety requirement chain |
+|---|---|
+| ![工作台](docs/screenshots/dashboard.png) | ![安全需求链](docs/screenshots/fs-chain.png) |
+
+## 这是什么
+
+把 A-SPICE 的过程、工作产品、追溯、评审与电子签名、变更记录，放进一个能自己部署的系统里。
+适合想先在团队内部跑通「过程 + 证据」、又不想把数据交给第三方的团队。
+
+**社区版包含**：本地账号、项目与成员、A-SPICE 过程树与工作产品、需求/追溯矩阵、评审与电子签名、
+哈希链审计追踪、变更/问题（质量体系）、FMEA，以及**功能安全域**（HARA、安全需求链 SG/FSC/TSC、
+FMEDA 硬件度量、FTA、DFA、Safety Case、确认措施、安全计划）。导出 CSV/JSON。
+
+**社区版不含**：标准与法规内容库（不含任何标准正文）、AI 智能搭建、跨产品协同（BOM/3D）、
+多租户与试用编排。这些属于商业版，如需了解请联系作者。
+
+## 更多界面
+
+| 追溯矩阵 | 功能安全 · HARA |
+|---|---|
+| ![追溯矩阵](docs/screenshots/trace-matrix.png) | ![HARA](docs/screenshots/fs-hara.png) |
+
+| 安全需求链 |
+|---|
+| ![安全需求链](docs/screenshots/fs-chain.png) |
+
+## 快速开始
+
+### 1. 前置条件
+
+- Docker Engine 24+（或 Docker Desktop / OrbStack），带 Compose v2
+- 2 核 / 4GB 内存起步，`8087` 端口空闲
+- 国内网络：Docker Hub 拉不动时先配 registry mirror，或直接用[预构建镜像](#用预构建镜像不本地构建)
+
+### 2. 拿到代码
+
+```bash
+git clone https://github.com/tuolex/tuolex-auto.git
+cd tuolex-auto
+```
+
+GitHub 访问不稳定时，用 tarball 兜底：
+
+```bash
+curl -L https://api.github.com/repos/tuolex/tuolex-auto/tarball/main | tar xz --strip-components=1
+cd tuolex-auto
+```
+
+后续命令都在仓库根目录执行。
+
+### 3. 起服务
+
+```bash
+JWT_SECRET=$(openssl rand -hex 32) docker compose up -d
+# 打开 http://localhost:8087 → 自动进入「初始化管理员账号」
+```
+
+`JWT_SECRET` 不固定会每次重启随机生成，所有人被踢下线，生产务必固定。
+
+端口被占用时：`WEB_PORT=9000 JWT_SECRET=... docker compose up -d`；看日志：`docker compose logs -f api`。
+
+### 用预构建镜像（不本地构建）
+
+```bash
+docker compose -f docker-compose.ghcr.yml up -d
+# 固定版本：TOULEX_VERSION=0.1.3 docker compose -f docker-compose.ghcr.yml up -d
+```
+
+镜像在 GHCR 公开，无需登录；但 `db` 仍使用 Docker Hub 的 `postgres:16-alpine`。
+
+### 生产 / 团队使用
+
+- 不要直接把 8087 暴露到公网：放在 nginx / Caddy 反代后，配 HTTPS 与访问控制
+- 备份与恢复：
+
+  ```bash
+  docker compose exec -T db pg_dump -U tuolex tuolex_auto > backup.sql
+  cat backup.sql | docker compose exec -T db psql -U tuolex -d tuolex_auto
+  ```
+
+- 升级：先备份 → `git pull` → `docker compose up -d --build`
+- 卸载（含数据）：`docker compose down -v`
+- 演示数据：**默认不灌入**；需要时 `SEED_DEMO=true docker compose up -d`（`0/off/no` 均视为关闭）
+- 国内 npm 慢：`NPM_REGISTRY=https://registry.npmmirror.com docker compose build web`
+
+首次启动后系统会让你创建**本机管理员**（没有出厂默认密码）。账号只存在于你自己的数据库里。
+
+### 数据
+
+PostgreSQL 16，数据卷 `pgdata`。备份：
+
+```bash
+docker compose exec db pg_dump -U tuolex tuolex_auto > backup.sql
+```
+
+## 配置
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `WEB_PORT` | 8087 | 对外端口 |
+| `POSTGRES_PASSWORD` | tuolex | 数据库密码（生产请改） |
+| `JWT_SECRET` | 随机（每次启动变化） | 会话签名密钥（生产必须固定，否则重启后登录态失效） |
+| `SEED_DEMO` | false | 是否灌入一个演示项目（`true` 开启；`0`/`off`/`no` 均关闭） |
+
+完整清单见 [`.env.example`](.env.example)。
+
+## 目录结构
+
+```
+src/            前端（React + Vite + Dexie 本地缓存）
+src/core/       领域逻辑：过程树、追溯、审计、签名、功能安全（fs/）
+src/modules/    页面模块
+server/src/     后端（Express + PostgreSQL）：认证、通用数据 API、审计链
+server/src/data 过程库与 WP 模板（自写描述，不含标准原文）
+deploy/         Dockerfile.api / Dockerfile.web.community / nginx.community.conf
+docs/           建模说明与功能安全使用指南
+```
+
+## 文档
+
+- [A-SPICE 过程模型（本项目如何建模）](docs/aspice-model.md) ｜ [English](docs/aspice-model.en.md)
+- [功能安全模块使用指南](docs/fs-guide.md) ｜ [English](docs/fs-guide.en.md)
+- [变更记录](CHANGELOG.md) ｜ [English](CHANGELOG.en.md)
+- [路线图](docs/ROADMAP.md) ｜ [English](docs/ROADMAP.en.md)
+
+## 设计取舍
+
+- **本地优先**：不依赖任何外部认证服务，断网可用。
+- **无遥测**：不回传任何使用数据。
+- **审计可验证**：审计日志为哈希链，篡改会在校验时暴露。
+- **只读演示**：欢迎用演示数据试；生产请用自己的项目。
+
+## 维护承诺
+
+- **best-effort**：个人维护，不承诺响应时限与排期。
+- **季度同步**：社区版按季度吸收一次上游改动，不跟随每个内部 release。
+- **不接受定制**：可以提 issue，但不接定制开发；企业需求请邮件联系。
+- **范围边界**：不引入标准正文、不做 SaaS、不加遥测。
+
+## 许可
+
+Apache-2.0（见 `LICENSE`）。标准文本不随本仓库分发；文中出现的标准名称归各自发布机构所有。
+名称与标识的使用见 [TRADEMARKS.md](TRADEMARKS.md) ｜ [English](TRADEMARKS.en.md)。
+
+## 法律声明 · 标准与商标
+
+- **Automotive SPICE®** 是德国汽车工业协会质量管理中心（VDA QMC）的注册商标；ISO 26262、ISO 21448（SOTIF）、
+  ISO/SAE 21434、ISO/IEC 33020 由 ISO 及/或 SAE International 发布。
+- 本项目为**独立作品**，与 VDA QMC、VDA、ISO、SAE 及任何评估/认证机构**无隶属、授权、赞助或背书关系**。
+- 本仓库**不包含、不转录**《Automotive SPICE 过程评估模型（PAM）》的 BP/WP 目录，也不包含 ISO 26262 的
+  任何原文、表格或图形。内置过程树仅含编号、名称与目的摘要（行业通用术语，指示性使用）。
+- **BP/WP 目录需自备（仅服务端导入）**：持有 VDA PAM 授权副本的用户可将其整理为 JSON，放到
+  `server/data/pam-catalog.json` 或通过环境变量 `PAM_CATALOG_PATH` 指定，首次建库时载入；文件已在 `.gitignore`，
+  不会进入仓库。过程页展示的 BP/WP 一律来自服务端下发的目录。
+- 平台输出（ASIL 定级、安全目标分配、硬件度量结果、能力评估评分）是**工程判断与证据管理记录**，
+  不构成认证、符合性评定或法律意见，也不能替代具备资质的评估机构判定。
+
+## 贡献与安全
+
+- 贡献流程与代码约定：[CONTRIBUTING.md](CONTRIBUTING.md) ｜ [English](CONTRIBUTING.en.md)
+- 漏洞报告（请勿公开提 issue）：[SECURITY.md](SECURITY.md) ｜ [English](SECURITY.en.md)
+- 社区行为准则：[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ｜ [English](CODE_OF_CONDUCT.en.md)
+
+## 联系
+
+问题、部署求助、商业版咨询：`jinxxin@live.com`
