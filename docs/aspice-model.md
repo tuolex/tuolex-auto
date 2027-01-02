@@ -5,6 +5,18 @@
 > 说明：本文是**我们对过程结构的建模说明**，不是标准文本，也不构成对标准的解释。
 > 标准原文请向 VDA QMC 购买；条款解释以正式发布文本为准。
 
+## 0. 先跑起来
+
+想在读之前先看这个模型在产品里长什么样？
+
+```bash
+git clone --depth 1 https://github.com/tuolex/tuolex-auto.git && cd tuolex-auto
+JWT_SECRET=$(openssl rand -hex 32) docker compose -f docker-compose.ghcr.yml up -d
+# 打开 http://localhost:8087 → 首启创建本机管理员
+```
+
+预构建镜像已公开（无需登录、不用编译，约 400MB，3 分钟量级）。返回 [README](../README.md) ｜ [English](aspice-model.en.md)。
+
 ## 1. 建模范围
 
 本项目把 A-SPICE 的**过程参考模型**建成一棵可挂证据的树：

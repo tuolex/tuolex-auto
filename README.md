@@ -17,16 +17,23 @@
 
 > Gitee 侧由 GitHub Actions 自动同步 `main` 与 tag，**只读**；**Issue / PR 请去 GitHub 提交**。
 
-### 快速开始（一条命令）
+### 3 分钟起 · Up in 3 minutes
 
 ```bash
-JWT_SECRET=$(openssl rand -hex 32) docker compose up -d
-# 打开 http://localhost:8087 → 首次启动创建本机管理员
+git clone --depth 1 https://github.com/tuolex/tuolex-auto.git && cd tuolex-auto
+JWT_SECRET=$(openssl rand -hex 32) docker compose -f docker-compose.ghcr.yml up -d
+# 打开 http://localhost:8087 → 首启创建本机管理员   (open it → create the local administrator)
 ```
 
-需要 Docker Engine 24+ 与 Compose v2；首次本地构建约需数分钟。更多方式（预构建镜像、国内网络、生产部署）见[快速开始](#快速开始)。
+公开预构建镜像（`ghcr.io/tuolex/tuolex-auto-{api,web}`，**无需登录、不用编译、不需要 Node 工具链**）；
+只要 Docker Engine 24+ 与 Compose v2，首次拉取约 400MB。
+需要完全本地构建 / 国内网络 / 生产部署：见[快速开始](#快速开始)。
 
-![工作台](docs/screenshots/dashboard.png)
+**English in one line**: clone, `docker compose -f docker-compose.ghcr.yml up -d`, open `http://localhost:8087` — public prebuilt images, no build, ~3 minutes. Full English instructions → [English](#english).
+
+| 工作台 Workspace | 安全需求链 Safety requirement chain |
+|---|---|
+| ![工作台](docs/screenshots/dashboard.png) | ![安全需求链](docs/screenshots/fs-chain.png) |
 
 ## 这是什么
 
@@ -215,13 +222,18 @@ Apache-2.0（见 `LICENSE`）。标准文本不随本仓库分发；文中出现
 ### Quick start (one command)
 
 ```bash
-JWT_SECRET=$(openssl rand -hex 32) docker compose up -d
+git clone --depth 1 https://github.com/tuolex/tuolex-auto.git && cd tuolex-auto
+JWT_SECRET=$(openssl rand -hex 32) docker compose -f docker-compose.ghcr.yml up -d
 # open http://localhost:8087 → create the local administrator on first launch
 ```
 
-Requires Docker Engine 24+ and Compose v2; the first local build takes a few minutes. See [Quick start](#quick-start) for prebuilt images, mainland-China networking and production notes.
+Prebuilt images (`ghcr.io/tuolex/tuolex-auto-{api,web}`) are **public** — no login, no build, no Node toolchain.
+You only need Docker Engine 24+ and Compose v2; the first pull is about 400 MB (~3 minutes).
+Prefer a full local build, mainland-China networking or production deployment? See [Quick start](#quick-start).
 
-![Workspace](docs/screenshots/dashboard.png)
+| Workspace | Safety requirement chain |
+|---|---|
+| ![Workspace](docs/screenshots/dashboard.png) | ![Safety requirement chain](docs/screenshots/fs-chain.png) |
 
 ### What this is
 
