@@ -5,6 +5,18 @@
 > Note: this document describes **how we model the process structure**. It is not the text of the standard, and it does not constitute an interpretation of the standard.
 > Please purchase the official standard from VDA QMC; clause interpretation follows the published text.
 
+## 0. Get it running first
+
+Want to see this model in the product before reading on?
+
+```bash
+git clone --depth 1 https://github.com/tuolex/tuolex-auto.git && cd tuolex-auto
+JWT_SECRET=$(openssl rand -hex 32) docker compose -f docker-compose.ghcr.yml up -d
+# open http://localhost:8087 → create the local administrator
+```
+
+Prebuilt images are public (no login, no build, ~400 MB, about 3 minutes). Back to [README](../README.md) ｜ [简体中文](aspice-model.md).
+
 ## 1. Modeling scope
 
 This project models the A-SPICE **process reference model** as a tree that can carry evidence:
